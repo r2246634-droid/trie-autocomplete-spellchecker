@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Akıllı Tamamlama · Trie Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="dashboard">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Akıllı Tamamlama ana sayfa">
+        <span class="brand-mark">T<span>+</span></span>
+        <span><strong>Trie Lab</strong><small>Akıllı metin motoru</small></span>
+      </a>
+      <div class="toolbar">
+        <label class="control"><span>Sözlük modu</span>
+          <select id="modeSelect" aria-label="Sözlük modu">
+            <option value="general">Türkçe Genel &amp; Akademik</option>
+            <option value="software">Yazılım &amp; Veri Yapıları</option>
+          </select>
+        </label>
+        <label class="control compact"><span>Edit distance</span>
+          <select id="distanceSelect" aria-label="Maksimum düzenleme mesafesi">
+            <option value="1">1 adım</option>
+            <option value="2">2 adım</option>
+          </select>
+        </label>
+        <label class="control compact"><span>Veri seti</span>
+          <select id="sizeSelect" aria-label="Sözlük boyutu">
+            <option value="sample">Örnek sözlük</option>
+            <option value="100">100 kelime</option>
+            <option value="10000">10.000 kelime</option>
+          </select>
+        </label>
+      </div>
+      <div class="status"><i></i><span>Yerel ve hazır</span></div>
+    </header>
+
+    <main class="panels">
+      <section class="panel work-panel" aria-labelledby="searchTitle">
+        <div class="panel-heading">
+          <div><p class="eyebrow">CANLI ARAMA</p><h1 id="searchTitle">Yazmaya başlayın</h1></div>
+          <span class="live-badge"><i></i> GERÇEK ZAMANLI</span>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="Bir kelime veya ön ek arayın…" aria-label="Kelime ara">
+          <kbd>⌘ K</kbd>
+        </div>
+        <div class="search-meta"><span id="searchHint">Öneriler yazdıkça güncellenir</span><span id="searchTiming">— ms</span></div>
+        <div class="suggestions" id="suggestions" aria-live="polite"></div>
+        <div class="editor-section">
+          <div class="section-title"><h2>Akıllı not alanı</h2><span class="subtle">Yazım denetimi açık</span></div>
+          <div id="editor" class="editor" contenteditable="true" role="textbox" aria-label="Yazım denetimli not alanı" aria-multiline="true" spellcheck="false"><p>Algoritma ve yapay zeka, veriyi anlamlı bilgiye dönüştürür.</p></div>
+          <div class="editor-footer"><span><i class="spell-dot"></i> Hatalı kelimeler dalgalı çizgiyle işaretlenir</span><span id="errorCount">0 hata</span></div>
+        </div>
+        <div class="dictionary-section">
+          <div class="section-title"><h2>Sözlük yönetimi</h2><span class="subtle">Kelime ekle veya kaldır</span></div>
+          <form id="dictionaryForm" class="dictionary-form">
+            <input id="wordInput" type="text" placeholder="Yeni kelime" aria-label="Yeni kelime" required>
+            <select id="categoryInput" aria-label="Kelime kategorisi">
+              <option>Günlük</option><option>Akademik</option><option>Bilim</option><option>Teknoloji</option>
+              <option>Programlama</option><option>Veri Yapıları</option><option>Web</option><option>Yapay Zeka</option>
+            </select>
+            <button type="submit" class="button primary">Ekle</button>
+            <button type="button" id="deleteButton" class="button icon-button" title="Yazılan kelimeyi sil" aria-label="Kelimeyi sil">−</button>
+          </form>
+          <p id="dictionaryMessage" class="form-message" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="panel trie-panel" aria-labelledby="trieTitle">
+        <div class="panel-heading">
+          <div><p class="eyebrow">VERİ YAPISI</p><h2 id="trieTitle">Trie gezgini</h2></div>
+          <span class="complexity-pill">O(L)</span>
+        </div>
+        <div class="tree-summary"><span>Ön ek yolu</span><strong id="treePrefix">ROOT</strong></div>
+        <div id="treeView" class="tree-view" aria-label="Trie ön ek yolu"></div>
+        <div class="tree-legend"><span><i class="legend-root"></i>Kök</span><span><i class="legend-active"></i>Aktif yol</span><span><i class="legend-node"></i>Diğer</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Trie düğümü</span><strong id="nodeCount">0</strong><small>Paylaşılan karakter</small></article>
+          <article class="stat-card"><span>Sözlük kelimesi</span><strong id="wordCount">0</strong><small>Tekil kayıt</small></article>
+          <article class="stat-card wide-stat"><span>Önek paylaşımından bellek tasarrufu</span><strong id="memorySaving">0%</strong><div class="progress"><i id="memoryBar"></i></div></article>
+        </div>
+        <div class="complexity-note"><span class="note-icon">↗</span><p><strong>Arama karmaşıklığı: O(L)</strong><br>Arama süresi yalnızca sorgu uzunluğuna bağlıdır; sözlük büyüklüğünden bağımsızdır.</p></div>
+        <div class="path-caption"><span class="pulse"></span><span id="pathMessage">Arama kutusuna bir ön ek yazın</span></div>
+      </section>
+
+      <section class="panel insights-panel" aria-labelledby="insightsTitle">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SÖZLÜK ANALİZİ</p><h2 id="insightsTitle">İçgörüler</h2></div>
+          <button id="refreshButton" class="refresh-button" aria-label="İstatistikleri yenile">↻</button>
+        </div>
+        <div class="section-title ranking-title"><h3>En sık kullanılanlar</h3><span id="rankingScope" class="subtle">Tüm sözlük</span></div>
+        <ol id="rankingList" class="ranking-list"></ol>
+        <div class="category-section">
+          <div class="section-title"><h3>Kategori dağılımı</h3><span id="categoryCount" class="subtle">0 kategori</span></div>
+          <div id="categoryList" class="category-list"></div>
+        </div>
+        <div class="benchmark">
+          <div class="benchmark-heading"><div><p class="eyebrow">PERFORMANS BENCHMARK LAB</p><h3>Arama hız testi</h3></div><span class="benchmark-icon">◷</span></div>
+          <div class="bench-table-wrap">
+            <table>
+              <thead><tr><th>Veri seti</th><th>Trie O(L)</th><th>Lineer O(N·L)</th><th>Fuzzy</th></tr></thead>
+              <tbody id="benchmarkRows"></tbody>
+            </table>
+          </div>
+          <p class="bench-footnote"><span class="pulse"></span> Ortalama süre · tarayıcı performansı</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Trie Lab <b>·</b> Sıfır bağımlılık, tamamen yerel</span><span>Trie + Levenshtein <b>·</b> HTML5 / CSS3 / ES6+</span></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
